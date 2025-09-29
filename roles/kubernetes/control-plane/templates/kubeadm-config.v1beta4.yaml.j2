@@ -345,6 +345,9 @@ apiServer:
 {% for san in apiserver_sans %}
   - "{{ san }}"
 {% endfor %}
+  extraEnvs:
+  - name: GODEBUG
+    value: "multipathtcp=1"
 controllerManager:
   extraArgs:
   - name: node-monitor-grace-period
