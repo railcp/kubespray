@@ -575,7 +575,28 @@ kube_apiserver_authorization_config_authorizers:
 
 rbac_enabled: "{{ ('RBAC' in authorization_modes and not kube_apiserver_use_authorization_config_file) or (kube_apiserver_use_authorization_config_file and kube_apiserver_authorization_config_authorizers | selectattr('type', 'equalto', 'RBAC') | list | length > 0) }}"
 
-# When enabled, API bearer tokens (including service account tokens) can be used to authenticate to the kubelet's HTTPS endpoint
+kube_apiserver_use_authentication_config_file: false
+kube_apiserver_authentication_config_api_version: "{{ 'v1alpha1' if kube_version is version('1.30.0', '<') else 'v1beta1' if kube_version is version('1.34.0', '<') else 'v1' }}"
+kube_apiserver_authentication_config_jwts: []
+## Example
+#   - issuer:
+#       url: https://example.com
+#       audiences:
+#       - my-app
+#     claimMappings:
+#       username:
+#         expression: 'claims.username + ":external-user"'
+#       groups:
+#         expression: 'claims.roles.split(",")'
+#       uid:
+#         expression: 'claims.sub'
+#       extra:
+#       - key: 'example.com/tenant'
+#         valueExpression: 'claims.tenant'
+#     userValidationRules:
+#     - expression: "!user.username.startsWith('system:')" # the expression will evaluate to true, so validation will succeed.
+#       message: 'username cannot used reserved system: prefix'
+
 kubelet_authentication_token_webhook: true
 
 # When enabled, access to the kubelet API requires authorization by delegation to the API server
